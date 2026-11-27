@@ -1,6 +1,8 @@
 ---
-import { site } from '../data/site';
+import { getSite, siteLabelsOf, fill } from '../lib/content';
 
+const site = await getSite();
+const S = siteLabelsOf(site);
 const path = Astro.url.pathname;
 const isActive = (href: string) =>
   href === '/' ? path === '/' : path.startsWith(href.replace(/\/$/, ''));
@@ -8,7 +10,7 @@ const isActive = (href: string) =>
 
 <header class="site-header">
   <div class="wrap bar">
-    <a class="brand" href="/" aria-label={`${site.name} 首页`}>
+    <a class="brand" href="/" aria-label={fill(S.homeAria, { name: site.name })}>
       <span class="monogram serif">SW</span>
       <span class="brand-text">
         <span class="brand-name">{site.name}</span>
@@ -16,7 +18,7 @@ const isActive = (href: string) =>
       </span>
     </a>
 
-    <nav class="nav" aria-label="主导航">
+    <nav class="nav" aria-label={S.navAria}>
       {site.nav.map((item) => (
         <a href={item.href} class:list={['nav-link', { active: isActive(item.href) }]}>
           <span class="nav-label">{item.label}</span>
@@ -27,7 +29,7 @@ const isActive = (href: string) =>
 
     <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-nav">
       <span class="menu-lines" aria-hidden="true"><i></i><i></i></span>
-      <span class="sr-only">打开导航</span>
+      <span class="sr-only">{S.openNav}</span>
     </button>
   </div>
 

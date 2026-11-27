@@ -1,30 +1,41 @@
 ---
 import Base from '../layouts/Base.astro';
-import { projects, featuredProject, otherProjects } from '../data/projects';
-import { site } from '../data/site';
+import { getProjects } from '../lib/projects';
+import { getPage, getSite, labelsOf, sectionOf, inline } from '../lib/content';
+
+const page = await getPage('projects');
+const L = labelsOf(page);
+const site = await getSite();
+const projects = await getProjects();
+const featuredProject = projects.find((project) => project.featured) ?? projects[0];
+const otherProjects = projects.filter((project) => project !== featuredProject);
+const otherSection = sectionOf(page, 'other');
+if (!page.lead || !page.seoDescription) {
+  throw new Error('[content] pages/projects.md 缺少 lead 或 seoDescription');
+}
+if (!page.closing) {
+  throw new Error('[content] pages/projects.md 缺少 closing');
+}
 ---
 
-<Base title="作品" description="做过的项目：技术栈、关键决策与复盘。">
+<Base title={page.seoTitle ?? page.name} description={page.seoDescription}>
   <header class="page-head wrap">
-    <div class="eyebrow" data-reveal>Projects</div>
-    <h1 class="page-title" data-reveal data-reveal-delay="60">作品档案</h1>
-    <p class="page-lead" data-reveal data-reveal-delay="100">
-      每个项目一页卡片：做了什么、用了什么、以及在哪个决定上卡住过。
-      代码都在 GitHub 上，卡片里只留值得复述的部分。
-    </p>
+    <div class="eyebrow" data-reveal>{page.eyebrow}</div>
+    <h1 class="page-title" data-reveal data-reveal-delay="60">{page.heading}</h1>
+    <p class="page-lead" data-reveal data-reveal-delay="100" set:html={inline(page.lead)} />
     <div class="head-stats mono" data-reveal data-reveal-delay="140">
-      <span><b>{projects.length}</b> 个项目</span>
+      <span><b>{projects.length}</b> {L.statProjects}</span>
       <span class="sep">·</span>
-      <span>全部开源</span>
+      <span>{L.statOpen}</span>
       <span class="sep">·</span>
-      <span>最近更新 {featuredProject.period.split('—').at(-1)?.trim()}</span>
+      <span>{L.latestPrefix} {featuredProject.period.split('—').at(-1)?.trim()}</span>
     </div>
   </header>
 
   <section class="wrap">
     <article class="feature" data-reveal>
       <div class="feature-top mono">
-        <span class="feature-idx">01 / Featured</span>
+        <span class="feature-idx">01 / {L.featuredLabel}</span>
         <span class="feature-status"><i class="live"></i>{featuredProject.status}</span>
       </div>
 
@@ -42,7 +53,7 @@ import { site } from '../data/site';
           <div class="feature-links">
             {featuredProject.repo && (
               <a class="feature-link" href={featuredProject.repo} target="_blank" rel="noreferrer">
-                仓库 ↗
+                {L.repoText} ↗
               </a>
             )}
             <span class="feature-period mono">{featuredProject.period}</span>
@@ -54,7 +65,7 @@ import { site } from '../data/site';
           <div class="metric-label mono">{featuredProject.metric?.label}</div>
           <div class="metric-rule"></div>
           <p class="metric-note">
-            每个判断都写成了可运行的断言，改动前先跑一遍。
+            {L.metricNote}
           </p>
         </aside>
       </div>
@@ -73,9 +84,9 @@ import { site } from '../data/site';
 
   <section class="wrap other-section">
     <div class="section-head" data-reveal>
-      <h2 class="section-title"><span class="idx mono">02</span>其他项目</h2>
+      <h2 class="section-title"><span class="idx mono">{otherSection.index}</span>{otherSection.title}</h2>
       <a class="arrow-link" href={site.links.github} target="_blank" rel="noreferrer">
-        GitHub 全部仓库 <span class="arw">↗</span>
+        {L.githubAll} <span class="arw">↗</span>
       </a>
     </div>
 
@@ -107,7 +118,7 @@ import { site } from '../data/site';
             <span class="mono">{project.period}</span>
             {project.repo && (
               <a class="arrow-link" href={project.repo} target="_blank" rel="noreferrer">
-                仓库 <span class="arw">↗</span>
+                {L.repoText} <span class="arw">↗</span>
               </a>
             )}
           </div>
@@ -119,11 +130,15 @@ import { site } from '../data/site';
   <section class="wrap closing">
     <div class="closing-inner" data-reveal>
       <p class="closing-text">
-        项目不多，但每个都在跑。<br />
-        愿意聊实现细节，或者只是想提一个 issue，都欢迎。
+        {page.closing.text.split('\n').map((line, index) => (
+          <>
+            {index > 0 && <br />}
+            {line}
+          </>
+        ))}
       </p>
       <a class="action-primary" href={site.links.github} target="_blank" rel="noreferrer">
-        在 GitHub 找我 <span aria-hidden="true">↗</span>
+        {page.closing.actionLabel} <span aria-hidden="true">↗</span>
       </a>
     </div>
   </section>

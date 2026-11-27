@@ -9,6 +9,13 @@ import {
   getTotals,
   groupByPart,
 } from '../../lib/radar';
+import { getPage, labelsOf, fill, textOf, sectionOf, inline } from '../../lib/content';
+
+const page = await getPage('radar');
+const L = labelsOf(page);
+if (!page.lead || !page.seoDescription) {
+  throw new Error('[content] pages/radar.md 缺少 lead 或 seoDescription');
+}
 
 const notes = await getRadarNotes();
 const chapters = buildChapters(notes);
@@ -26,97 +33,103 @@ for (const item of curriculum) {
 }
 
 const curriculumJson = JSON.stringify(curriculum).replace(/</g, '\\u003c');
+const chaptersSection = sectionOf(page, 'chapters');
 ---
 
 <Base
-  title="雷达学习"
-  description={`《雷达系统分析与设计（MATLAB版）》分章笔记：${totals.chapters} 章、${totals.sections} 节，按每日计划推进。`}
+  title={page.name}
+  description={fill(page.seoDescription, { chapters: totals.chapters, sections: totals.sections })}
 >
   <header class="radar-hero wrap">
     <div class="radar-hero-copy">
-      <div class="eyebrow" data-reveal>Daily study · Radar systems</div>
+      <div class="eyebrow" data-reveal>{page.eyebrow}</div>
       <h1 class="radar-title" data-reveal data-reveal-delay="60">
-        雷达系统
-        <span>分析与设计</span>
+        {page.heading}
+        <span>{page.headingSecondary}</span>
       </h1>
-      <p class="radar-lead" data-reveal data-reveal-delay="110">
-        把《雷达系统分析与设计（MATLAB版）》拆成 {totals.sections} 节可执行的阅读单元。
-        每天按章节顺序推进几节，公式、图表与配套 MATLAB 代码都收在同一页里；
-        读完点一下圆圈，进度留在本机浏览器。
-      </p>
+      <p class="radar-lead" data-reveal data-reveal-delay="110" set:html={inline(fill(page.lead, { sections: totals.sections }))} />
 
       <div class="radar-stats mono" data-reveal data-reveal-delay="150">
-        <span><b>{totals.chapters}</b> 章</span>
+        <span><b>{totals.chapters}</b> {L.statChapters}</span>
         <span class="sep">·</span>
-        <span><b>{totals.sections}</b> 节</span>
+        <span><b>{totals.sections}</b> {L.statSections}</span>
         <span class="sep">·</span>
-        <span><b>{totals.code}</b> 篇代码实践</span>
+        <span><b>{totals.code}</b> {L.statCode}</span>
         <span class="sep">·</span>
-        <span>约 <b>{totals.hours}</b> 小时</span>
+        <span>{L.statHoursPrefix} <b>{totals.hours}</b> {L.statHours}</span>
         <span class="sep">·</span>
-        <span>已读 <b data-done-count>0</b> 节</span>
+        <span>{L.statDone} <b data-done-count>0</b> {L.statDoneUnit}</span>
       </div>
 
       <p class="radar-hero-note" data-reveal data-reveal-delay="180">
-        第 3 版 · 18 章导读 + 117 篇分节笔记 · 每节 1—4 分钟
+        {fill(textOf(page, 'heroNote'), { chapters: totals.chapters, sections: totals.sections })}
       </p>
     </div>
 
-    <RadarScope caption={`SCAN · ${totals.sections} SECTIONS`} />
+    <RadarScope caption={fill(textOf(page, 'scopeCaption'), { sections: totals.sections })} />
   </header>
 
   <section class="wrap" aria-labelledby="today-heading">
     <div class="study-board" data-study-board>
       <div class="study-main">
         <div class="study-head">
-          <span class="study-date" data-today>今日学习 · Today</span>
-          <span class="study-streak">连续 <b data-streak>0</b> 天</span>
+          <span class="study-date" data-today data-today-prefix={L.todayPrefix}>{L.today}</span>
+          <span class="study-streak">{L.streakPrefix} <b data-streak>0</b> {L.streakUnit}</span>
         </div>
 
         <h2 class="study-title" id="today-heading">
-          今日计划
-          <span class="study-mode" data-plan-mode>新学</span>
+          {L.planTitle}
+          <span class="study-mode" data-plan-mode data-label-new={L.planModeNew} data-label-review={L.planModeReview}>{L.planModeNew}</span>
         </h2>
-        <p class="study-sub" data-plan-sub>
-          {initialPlan.length} 节 · 约 {initialMinutes} 分钟
+        <p class="study-sub" data-plan-sub data-sub-template={textOf(page, 'planSub')} data-sub-review={L.planSubReview}>
+          {fill(textOf(page, 'planSub'), { count: initialPlan.length, minutes: initialMinutes })}
         </p>
 
-        <ol class="plan-list" data-plan-list>
+        <ol class="plan-list" data-plan-list data-chapter-no={L.chapterNo} data-minutes-unit={L.minutesUnit} data-empty-label={L.planEmpty} data-mark-done={L.markDone} data-mark-undone={L.markUndone}>
           {initialPlan.map((item) => (
             <li class="plan-item" data-plan-item>
               <button
                 class="plan-toggle"
                 type="button"
                 aria-pressed="false"
-                aria-label={`标记完成：${item.title}`}
+                aria-label={fill(L.markDone, { title: item.title })}
               >✓</button>
               <a class="plan-link" href={item.href}>
                 <span class="plan-meta">
-                  <span>第 {item.chapter} 章</span>
+                  <span>{fill(L.chapterNo, { n: item.chapter })}</span>
                   <span>{item.chapterTitle}</span>
                 </span>
                 <span class="plan-title">{item.title}</span>
               </a>
-              <span class="plan-min">{item.minutes} 分钟</span>
+              <span class="plan-min">{item.minutes} {L.minutesUnit}</span>
             </li>
           ))}
         </ol>
 
         <div class="study-actions">
-          <a class="study-cta" data-plan-cta href={initialPlan[0]?.href ?? '/radar/'}>
-            开始今天的第一节 <span class="arw">→</span>
+          <a
+            class="study-cta"
+            data-plan-cta
+            href={initialPlan[0]?.href ?? '/radar/'}
+            data-label-continue={L.planCtaContinue}
+            data-label-review={L.planCtaReview}
+            data-label-next={L.planCtaNext}
+            data-label-all={L.planCtaAllDone}
+            data-label-start={L.planCta}
+          >
+            {L.planCta} <span class="arw">→</span>
           </a>
-          <button class="study-ghost" type="button" data-plan-refresh>换一组</button>
+          <button class="study-ghost" type="button" data-plan-refresh>{L.refresh}</button>
         </div>
 
         <p class="study-note">
-          进度只保存在本机浏览器，不登录、不上传；换设备不会同步。
+          {L.storageNote}
         </p>
       </div>
 
-      <aside class="study-side" aria-label="学习进度">
+      <aside class="study-side" aria-label={L.studyAsideAria}>
         <div class="progress-ring">
-          <svg viewBox="0 0 120 120" role="img" aria-label="学习进度 0%" data-ring-svg>
+          <svg viewBox="0 0 120 120" role="img" aria-label={fill(L.ringAria, { percent: 0 })} data-ring-svg data-aria-template={L.ringAria}>
             <circle class="ring-track" cx="60" cy="60" r="52"></circle>
             <circle class="ring-fill" cx="60" cy="60" r="52" data-ring></circle>
           </svg>
@@ -125,7 +138,7 @@ const curriculumJson = JSON.stringify(curriculum).replace(/</g, '\\u003c');
             <span>%</span>
           </div>
         </div>
-        <div class="ring-caption" data-ring-caption>0 / {totals.sections} 节已读</div>
+        <div class="ring-caption" data-ring-caption data-template={textOf(page, 'ringCaption')}>{fill(textOf(page, 'ringCaption'), { done: 0, total: totals.sections })}</div>
 
         <div class="week-strip" data-week-strip aria-hidden="true">
           {Array.from({ length: 7 }, () => (
@@ -138,16 +151,16 @@ const curriculumJson = JSON.stringify(curriculum).replace(/</g, '\\u003c');
 
         <div class="study-facts">
           <div class="study-fact">
-            <span>已完成</span>
-            <b data-done>0 节</b>
+            <span>{L.doneFact}</span>
+            <b data-done data-unit={L.statDoneUnit}>0 {L.statDoneUnit}</b>
           </div>
           <div class="study-fact">
-            <span>近 7 天</span>
-            <b data-week>0 节</b>
+            <span>{L.weekFact}</span>
+            <b data-week data-unit={L.statDoneUnit}>0 {L.statDoneUnit}</b>
           </div>
           <div class="study-fact">
-            <span>连续学习</span>
-            <b data-streak-fact>0 天</b>
+            <span>{L.streakFact}</span>
+            <b data-streak-fact data-unit={L.streakUnit}>0 {L.streakUnit}</b>
           </div>
         </div>
       </aside>
@@ -157,9 +170,9 @@ const curriculumJson = JSON.stringify(curriculum).replace(/</g, '\\u003c');
   <section class="radar-index wrap" id="chapters" aria-labelledby="chapters-heading">
     <div class="radar-index-head">
       <h2 class="radar-index-title" id="chapters-heading">
-        <span class="idx mono">01</span>章节目录
+        <span class="idx mono">{chaptersSection.index}</span>{chaptersSection.title}
       </h2>
-      <span class="radar-index-hint">{groups.length} 个部分 · {totals.chapters} 章</span>
+      <span class="radar-index-hint">{fill(chaptersSection.hint, { groups: groups.length, chapters: totals.chapters })}</span>
     </div>
 
     {groups.map((group) => {
@@ -170,7 +183,7 @@ const curriculumJson = JSON.stringify(curriculum).replace(/</g, '\\u003c');
             <span class="part-id mono">{group.id}</span>
             <span class="part-name">{group.cn}</span>
             <span class="part-en">{group.en}</span>
-            <span class="part-meta mono">{group.chapters.length} 章 · {sectionCount} 节</span>
+            <span class="part-meta mono">{fill(L.partMeta, { chapters: group.chapters.length, sections: sectionCount })}</span>
           </div>
 
           <div class="chapter-grid">
@@ -181,12 +194,12 @@ const curriculumJson = JSON.stringify(curriculum).replace(/</g, '\\u003c');
                 data-reveal
                 data-chapter-card
                 data-ids={chapter.sections.map((section) => section.id).join(',')}
-                aria-label={`第 ${chapter.chapter} 章 ${chapter.title}，${chapter.sections.length} 节`}
+                aria-label={fill(L.chapterCardAria, { chapter: chapter.chapter, title: chapter.title, sections: chapter.sections.length })}
               >
                 <div class="chapter-top">
                   <span class="chapter-no">{chapter.slug}</span>
                   <span class="chapter-top-right">
-                    <span class="chapter-done">✓ 已完成</span>
+                    <span class="chapter-done">{L.chapterDone}</span>
                     <span class="chapter-part">{chapter.part.replace('Part ', 'P')}</span>
                   </span>
                 </div>
@@ -194,7 +207,7 @@ const curriculumJson = JSON.stringify(curriculum).replace(/</g, '\\u003c');
                 <p class="chapter-en">{chapter.titleEn}</p>
                 <div class="chapter-foot">
                   <div class="chapter-meta">
-                    <span>{chapter.sections.length} 节 · 约 {chapter.minutes} 分钟</span>
+                    <span>{fill(L.chapterMeta, { sections: chapter.sections.length, minutes: chapter.minutes })}</span>
                     <span class="chapter-count" data-chapter-count>0 / {chapter.sections.length}</span>
                   </div>
                   <div class="chapter-meter"><i data-chapter-meter></i></div>
@@ -251,6 +264,10 @@ const curriculumJson = JSON.stringify(curriculum).replace(/</g, '\\u003c');
   const state: RadarState = loadState();
   let plan = ensurePlan(state, curriculum);
 
+  function format(template: string | undefined, vars: Record<string, string | number>): string {
+    return (template ?? '').replace(/\{(\w+)\}/g, (_, key: string) => String(vars[key] ?? ''));
+  }
+
   function make<T extends keyof HTMLElementTagNameMap>(
     tag: T,
     className?: string,
@@ -281,13 +298,15 @@ const curriculumJson = JSON.stringify(curriculum).replace(/</g, '\\u003c');
     const minutes = items.reduce((sum, item) => sum + item.minutes, 0);
 
     if (planMode) {
-      planMode.textContent = isReview ? '复习' : '新学';
+      planMode.textContent = isReview
+        ? (planMode.dataset.labelReview ?? '复习')
+        : (planMode.dataset.labelNew ?? '新学');
       planMode.classList.toggle('is-review', isReview);
     }
     if (planSub) {
       planSub.textContent = isReview
-        ? `全部 ${curriculum.length} 节已读完，今天从旧章节里抽 ${items.length} 节回看。`
-        : `${items.length} 节 · 约 ${minutes} 分钟 · 按章节顺序`;
+        ? format(planSub.dataset.subReview, { total: curriculum.length, count: items.length })
+        : format(planSub.dataset.subTemplate, { count: items.length, minutes });
     }
 
     for (const item of items) {
@@ -300,7 +319,7 @@ const curriculumJson = JSON.stringify(curriculum).replace(/</g, '\\u003c');
       toggle.setAttribute('aria-pressed', String(isDone));
       toggle.setAttribute(
         'aria-label',
-        `${isDone ? '取消完成' : '标记完成'}：${item.title}`
+        format(isDone ? planList.dataset.markUndone : planList.dataset.markDone, { title: item.title })
       );
       toggle.addEventListener('click', () => {
         toggleDone(state, item.id);
@@ -312,17 +331,17 @@ const curriculumJson = JSON.stringify(curriculum).replace(/</g, '\\u003c');
 
       const meta = make('span', 'plan-meta');
       meta.append(
-        make('span', undefined, `第 ${item.chapter} 章`),
+        make('span', undefined, format(planList.dataset.chapterNo, { n: item.chapter })),
         make('span', undefined, item.chapterTitle)
       );
       link.append(meta, make('span', 'plan-title', item.title));
 
-      row.append(toggle, link, make('span', 'plan-min', `${item.minutes} 分钟`));
+      row.append(toggle, link, make('span', 'plan-min', `${item.minutes} ${planList.dataset.minutesUnit ?? '分钟'}`));
       planList.append(row);
     }
 
     if (items.length === 0) {
-      planList.append(make('li', 'plan-empty', '还没有可安排的章节。'));
+      planList.append(make('li', 'plan-empty', planList.dataset.emptyLabel ?? '还没有可安排的章节。'));
     }
 
     if (planCta) {
@@ -330,17 +349,21 @@ const curriculumJson = JSON.stringify(curriculum).replace(/</g, '\\u003c');
       const next = firstUnread(state, curriculum);
       if (isReview) {
         planCta.href = items[0]?.href ?? '#chapters';
-        planCta.innerHTML = '开始复习 <span class="arw">→</span>';
+        planCta.innerHTML = `${planCta.dataset.labelReview ?? '开始复习'} <span class="arw">→</span>`;
       } else if (allDone && next) {
         planCta.href = next.href;
-        planCta.innerHTML = '今日完成 · 再学一节 <span class="arw">→</span>';
+        planCta.innerHTML = `${planCta.dataset.labelNext ?? '今日完成 · 再学一节'} <span class="arw">→</span>`;
       } else if (allDone) {
         planCta.href = '#chapters';
-        planCta.innerHTML = '全部学完 · 回看章节 <span class="arw">→</span>';
+        planCta.innerHTML = `${planCta.dataset.labelAll ?? '全部学完 · 回看章节'} <span class="arw">→</span>`;
       } else {
         const target = items.find((item) => !state.done[item.id]) ?? items[0];
         planCta.href = target.href;
-        planCta.innerHTML = `${done > 0 ? '继续今日计划' : '开始今天的第一节'} <span class="arw">→</span>`;
+        const label =
+          done > 0
+            ? (planCta.dataset.labelContinue ?? '继续今日计划')
+            : (planCta.dataset.labelStart ?? '开始今天的第一节');
+        planCta.innerHTML = `${label} <span class="arw">→</span>`;
       }
     }
   }
@@ -355,9 +378,16 @@ const curriculumJson = JSON.stringify(curriculum).replace(/</g, '\\u003c');
       ring.style.strokeDashoffset = String(CIRCUMFERENCE * (1 - ratio));
     }
     if (percentEl) percentEl.textContent = String(percent);
-    if (ringSvg) ringSvg.setAttribute('aria-label', `学习进度 ${percent}%`);
-    if (ringCaption) ringCaption.textContent = `${count} / ${total} 节已读`;
-    if (doneEl) doneEl.textContent = `${count} 节`;
+    if (ringSvg) {
+      ringSvg.setAttribute(
+        'aria-label',
+        format(ringSvg.dataset.ariaTemplate, { percent })
+      );
+    }
+    if (ringCaption) {
+      ringCaption.textContent = format(ringCaption.dataset.template, { done: count, total });
+    }
+    if (doneEl) doneEl.textContent = `${count} ${doneEl.dataset.unit ?? '节'}`;
     if (heroDoneEl) heroDoneEl.textContent = String(count);
 
     const weekStart = new Date();
@@ -366,11 +396,11 @@ const curriculumJson = JSON.stringify(curriculum).replace(/</g, '\\u003c');
     const weekCount = curriculum.filter(
       (item) => (state.done[item.id] ?? 0) >= weekStart.getTime()
     ).length;
-    if (weekEl) weekEl.textContent = `${weekCount} 节`;
+    if (weekEl) weekEl.textContent = `${weekCount} ${weekEl.dataset.unit ?? '节'}`;
 
     const streak = streakOf(state);
     if (streakEl) streakEl.textContent = String(streak);
-    if (streakFactEl) streakFactEl.textContent = `${streak} 天`;
+    if (streakFactEl) streakFactEl.textContent = `${streak} ${streakFactEl.dataset.unit ?? '天'}`;
   }
 
   function renderWeek(): void {
@@ -415,7 +445,7 @@ const curriculumJson = JSON.stringify(curriculum).replace(/</g, '\\u003c');
       day: 'numeric',
       weekday: 'long',
     }).format(new Date());
-    todayEl.textContent = `今日学习 · ${text}`;
+    todayEl.textContent = `${todayEl.dataset.todayPrefix ?? '今日学习'} · ${text}`;
   }
 
   refreshBtn?.addEventListener('click', () => {

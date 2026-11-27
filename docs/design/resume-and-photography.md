@@ -3,6 +3,8 @@
 状态：设计稿（未实现）。配套原型：`docs/design/prototype/index.html`（可直接双击在浏览器打开）。
 适用仓库：`seanwang222.github.io`（Astro 5.18 全静态，GitHub Pages）。
 
+> 2026-11-27 更新：内容层已迁到根目录 `content/`（见 `content/README.md`）。本文中作为现状引用的 `src/data/site.ts`、`src/data/projects.ts` 现分别对应 `content/site.md`、`content/projects/`；新增摄影集合也应落在 `content/photos/`。`src/data/resume.ts` 仍只是未实现的设计建议。
+
 ---
 
 ## 0. 结论先行
@@ -16,7 +18,7 @@
 | 瀑布怎么实现 | **CSS 多列**，不用 JS 量行跨度 | 零 JS、打印安全、不需要测量兜底；代价是列优先阅读顺序与放弃跨列大图（§3.4） |
 | 打印样式挂哪 | **一个 `.is-print` 类**，由 `beforeprint` 与页面上的预览开关共同加 | 预览与真实打印共用一套规则，不会漂移；也避免重复声明（§2.5） |
 | 看图交互 | 原型用**页内 stage**（大图 + EXIF 面板，就地展开） | 无遮罩、无焦点陷阱、URL 可分享、移动端天然可用；生产可平滑升级 `<dialog>` |
-| 导航怎么放 | 主导航加「影像」，**「简历」做成右侧独立按钮** | 简历是目的地不是浏览路径；7 个文字项会把 820px 断点挤爆 |
+| 导航怎么放 | 主导航加「影像」，**「简历」做成右侧独立按钮** | 简历是目的地不是浏览路径；6 个文字项会把 820px 断点挤爆 |
 
 两页共用现有设计令牌（`src/styles/global.css` 的 `--ink-*` / `--paper-*` / `--brass` / `--line*` / `--wrap` / `--radius` / `--ease`），**不新增颜色，不新增字体，不引入任何第三方请求**。
 
@@ -28,8 +30,7 @@
 
 ```ts
 nav: [
-  { href: '/knowledge/', label: '知识空间', en: 'Knowledge' },
-  { href: '/graph/',     label: '知识图谱', en: 'Graph' },
+  { href: '/radar/',     label: '雷达学习', en: 'Radar' },
   { href: '/timeline/',  label: '时间线',   en: 'Timeline' },
   { href: '/projects/',  label: '作品',     en: 'Projects' },
   { href: '/footprint/', label: '足迹',     en: 'Footprint' },
@@ -40,13 +41,12 @@ resume: { href: '/resume/', label: '简历', en: 'Résumé' },          // 新�
 
 `SiteHeader` 在 `.nav` 之后加一个 `.nav-cta`（黄铜 1px 描边胶囊，hover 填充 `--brass-soft`）；移动端抽屉里作为最后一项，样式与 `.mobile-link` 一致但左边加 14px 黄铜短横线，与 `.eyebrow::before` 同族。
 
-> 备选：若不想再加第 6 项，把「时间线」和「足迹」收进首页入口卡与页脚，主导航保持 5 项。原型演示的是"6 项 + CTA"。
+> 备选：若不想再加第 5 项，把「时间线」和「足迹」收进首页入口卡与页脚，主导航保持 4 项。原型演示的是"5 项 + CTA"。
 
 ### 1.2 首页
 
-- 「四个入口」→「六个入口」：新增 `影像`（meta：`N 帧 / M 系列`）与 `简历`（meta：`可打印 A4`）。`entry-grid` 已是 `repeat(2, 1fr)`，6 项正好 3 行，无需改版式。
-- `INDEX CARD` 增加一行 `影像 · N`；`笔记 / 提交 / 活跃日` 保持不变。
-- 收尾引言区下方补一条 `arrow-link`：`看我的简历 →`（`/resume/`）。
+- 「四个入口」→「五个入口」：新增 `影像`（meta：`N 帧 / M 系列`）与 `简历`（meta：`可打印 A4`）。`entry-grid` 已是 `repeat(2, 1fr)`，5 项占三行。
+- `INDEX CARD` 增加一行 `影像 · N`；`提交 / 活跃日` 保持不变。
 
 ### 1.3 复用与新增的版式原语
 
@@ -77,11 +77,11 @@ resume: { href: '/resume/', label: '简历', en: 'Résumé' },          // 新�
 | --- | --- | --- | --- |
 | — | 抬头 | 姓名、定位一句话、角色 · 城市、联系行（邮箱 / GitHub / 本站）；右侧「打印 / 存 PDF」按钮 | `site.ts` + `resume.basics` |
 | 01 | 摘要 | ≤3 行，职业化改写版 `site.intro` | `resume.summary` |
-| 02 | 核心能力 | 3–4 条「结论 + 证据」，证据是站内笔记或项目链接 | `resume.strengths[]` |
+| 02 | 核心能力 | 3–4 条「结论 + 证据」，证据是项目源码或项目链接 | `resume.strengths[]` |
 | 03 | 经历 | 倒序，机构 · 角色 · 起止 · 3 条成果（成果写动作与结果，不写形容词） | `resume.experience[]` |
 | 04 | 代表项目 | 精选 2–3 个，每个 2 条 highlights + 一行技术栈 + 状态 | `projects.ts`（`featured` 优先） |
 | 05 | 技术栈 | 4 组矩阵，每项标注档位（主力 / 常用 / 了解） | `resume.stack[]` |
-| 06 | 其他 | 写作（N 篇笔记）、摄影（→ `/photos/`）、认证、语言 | `resume.extras[]` |
+| 06 | 其他 | 雷达学习（→ `/radar/`）、摄影（→ `/photos/`）、认证、语言 | `resume.extras[]` |
 | — | 页脚注 | 「最后更新 · YYYY-MM-DD」+ 一句来源说明（项目与提交数据与 `/footprint/` 同源） | `resume.updated` |
 
 **待你补的空位**：`experience[]` 的工作/实习经历。原型里用虚线「待填」块占位，**没有编造任何机构、职位或时间**——这类内容一旦进 Git 历史就撤不回来。
@@ -128,8 +128,8 @@ export const featuredProjects: Project[] = /* 由 projects ref 解析 */;
 
 约定：
 
-- `strengths[].href` 指向站内笔记（`/knowledge/webdav-409/`），简历因此与知识空间自然连通，不需要新机制。
-- `projects[].ref` 用 `projects.ts` 里的 `name`，简历不复制项目正文，避免两处漂移（单一来源，与 `single-source-of-truth` 笔记的判断一致）。
+- `strengths[].href` 指向项目仓库或源码文件，简历因此与项目证据自然连通，不需要新机制。
+- `projects[].ref` 用 `projects.ts` 里的 `name`，简历不复制项目正文，避免两处漂移（单一来源）。
 - 档位只有三档，不用数字熟练度（`React 85%` 这类是无意义信息）。
 
 ### 2.4 版式
@@ -386,7 +386,7 @@ docs/design/prototype/**               # 可交互原型
 src/content.config.ts     # +photos 集合
 src/data/site.ts          # +nav 项、+resume CTA 槽位
 src/components/SiteHeader.astro   # +.nav-cta
-src/pages/index.astro     # 入口 4→6、INDEX CARD +影像行、收尾 +简历链接
+src/pages/index.astro     # 入口 4→5、INDEX CARD +影像行
 src/styles/global.css     # 只加 @media print 的令牌反转块与 .no-print
 .gitignore                # +photos-raw/、+vibe_images/
 package.json              # +build:photos 脚本、+sharp devDependency
@@ -426,14 +426,14 @@ package.json              # +build:photos 脚本、+sharp devDependency
 演示数据边界（重要）：
 
 - 6 张摄影图是 **AI 生成的演示图**，EXIF、地点、日期同为演示值，仅用于验证版式与信息密度；替换真图时按 3.6 的目录与字段约定整片换掉即可。
-- 简历中的项目、笔记、技术栈取自本仓库现有数据（`src/data/projects.ts`、`src/content/notes/`），**工作经历为「待填」占位**，未编造。
+- 简历中的项目与技术栈取自本仓库现有数据（`src/data/projects.ts`），**工作经历为「待填」占位**，未编造。
 - 姓名、邮箱、GitHub、城市取自 `src/data/site.ts`。
 
 ---
 
 ## 6. 需要你拍板的 4 件事
 
-1. **导航是否加第 6 项**（备选：把时间线/足迹收进首页与页脚，主导航维持 5 项）。
+1. **导航是否加第 5 项**（备选：把时间线/足迹收进首页与页脚，主导航维持 4 项）。
 2. **简历是否要英文版**（本设计默认中文为主 + 英文小标；双语两版会让内容漂移，若要英文建议单独 `/en/resume/` 且延后）。
 3. **是否放真实头像**（默认 `SW` monogram；放照片就要接受它进公开历史）。
 4. **摄影许可条款**（默认「署名为主、禁止商用」；若打算卖图或允许转载，措辞要改）。

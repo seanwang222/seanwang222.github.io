@@ -1,6 +1,7 @@
 ---
-import { site } from '../data/site';
+import { getSite } from '../lib/content';
 
+const site = await getSite();
 const year = new Date().getFullYear();
 ---
 
@@ -13,7 +14,7 @@ const year = new Date().getFullYear();
       </div>
 
       <div class="col">
-        <div class="foot-label mono">站点</div>
+        <div class="foot-label mono">{site.footer.siteLabel}</div>
         <ul class="foot-list">
           {site.nav.map((item) => (
             <li><a class="link-quiet" href={item.href}>{item.label}</a></li>
@@ -22,11 +23,10 @@ const year = new Date().getFullYear();
       </div>
 
       <div class="col">
-        <div class="foot-label mono">连接</div>
+        <div class="foot-label mono">{site.footer.connectLabel}</div>
         <ul class="foot-list">
-          <li><a class="link-quiet" href={site.links.github} target="_blank" rel="noreferrer">GitHub ↗</a></li>
-          <li><a class="link-quiet" href={site.links.email}>邮件</a></li>
-          <li><a class="link-quiet" href="/rss.xml">RSS</a></li>
+          <li><a class="link-quiet" href={site.links.github} target="_blank" rel="noreferrer">{site.footer.github}</a></li>
+          <li><a class="link-quiet" href={site.links.email}>{site.footer.email}</a></li>
         </ul>
       </div>
     </div>
@@ -34,9 +34,9 @@ const year = new Date().getFullYear();
     <div class="foot-bottom mono">
       <span>© {year} {site.name}</span>
       <span class="dot">·</span>
-      <span>Astro 静态构建</span>
+      <span>{site.footer.builtWith}</span>
       <span class="dot">·</span>
-      <span>GitHub Pages 托管</span>
+      <span>{site.footer.hostedOn}</span>
       <span class="spacer"></span>
       <span class="dim">{site.city}, CN</span>
     </div>

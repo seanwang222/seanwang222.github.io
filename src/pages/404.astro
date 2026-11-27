@@ -1,17 +1,23 @@
 ---
 import Base from '../layouts/Base.astro';
+import { getPage, labelsOf, textOf } from '../lib/content';
+
+const page = await getPage('404');
+const L = labelsOf(page);
+if (!page.seoDescription) {
+  throw new Error('[content] pages/404.md 缺少 seoDescription');
+}
 ---
 
-<Base title="页面不存在" description="请求的页面不存在。" noindex>
+<Base title={page.seoTitle ?? page.name} description={page.seoDescription} noindex>
   <section class="wrap not-found">
-    <div class="code serif" aria-hidden="true">404</div>
-    <h1 class="title">这条路径没有内容</h1>
+    <div class="code serif" aria-hidden="true">{textOf(page, 'code')}</div>
+    <h1 class="title">{page.heading}</h1>
     <p class="desc">
-      可能是链接写错了，也可能这条笔记还没写。回到入口重新找一次。
+      {textOf(page, 'desc')}
     </p>
     <div class="actions">
-      <a class="action-primary" href="/">回到首页 <span aria-hidden="true">→</span></a>
-      <a class="action-ghost" href="/knowledge/">知识空间</a>
+      <a class="action-primary" href="/">{L.home} <span aria-hidden="true">→</span></a>
     </div>
   </section>
 </Base>

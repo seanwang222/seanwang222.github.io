@@ -1,7 +1,12 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
-import { readingTime } from './notes';
 
 export type RadarNote = CollectionEntry<'radar'>;
+
+export function readingTime(body: string): number {
+  const cjk = (body.match(/[\u4e00-\u9fff]/g) ?? []).length;
+  const words = body.replace(/[\u4e00-\u9fff]/g, ' ').split(/\s+/).filter(Boolean).length;
+  return Math.max(1, Math.round(cjk / 380 + words / 200));
+}
 
 export const PARTS = [
   { id: 'Part I', cn: '基础与雷达方程', en: 'Foundations' },

@@ -2,7 +2,10 @@
 import '../styles/global.css';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
-import { site } from '../data/site';
+import { getSite, siteLabelsOf } from '../lib/content';
+
+const site = await getSite();
+const S = siteLabelsOf(site);
 
 interface Props {
   title?: string;
@@ -18,7 +21,7 @@ const {
   noindex = false,
 } = Astro.props;
 
-const pageTitle = title ? `${title} · ${site.name}` : `${site.name} — 个人知识空间`;
+const pageTitle = title ? `${title} · ${site.name}` : `${site.name} — ${S.titleSuffix}`;
 const siteOrigin = Astro.site ?? new URL('https://seanwang222.github.io');
 const canonical = new URL(Astro.url.pathname, siteOrigin).href;
 ---
@@ -45,12 +48,11 @@ const canonical = new URL(Astro.url.pathname, siteOrigin).href;
     <meta name="twitter:title" content={pageTitle} />
     <meta name="twitter:description" content={description} />
 
-    <link rel="alternate" type="application/rss+xml" title={`${site.name} · 笔记`} href="/rss.xml" />
     <slot name="head" />
   </head>
 
   <body>
-    <a class="skip-link" href="#main">跳到正文</a>
+    <a class="skip-link" href="#main">{S.skipToContent}</a>
     <SiteHeader />
     <main id="main">
       <slot />

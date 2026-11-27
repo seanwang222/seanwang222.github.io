@@ -10,6 +10,7 @@ import {
   radarHref,
   radarMinutes,
 } from '../../../lib/radar';
+import { getPage, labelsOf, sectionOf, fill } from '../../../lib/content';
 
 export async function getStaticPaths() {
   const notes = await getRadarNotes();
@@ -29,23 +30,28 @@ const { Content } = await render(bundle.overview);
 const total = bundle.sections.length;
 const firstSection = bundle.sections[0];
 
+const page = await getPage('radar');
+const L = labelsOf(page);
+const sectionsSection = sectionOf(page, 'sections');
+const sectionHint = fill(sectionsSection.hint, { sections: total, minutes: bundle.minutes });
+
 function stripNumber(title: string, section: string): string {
   return title.startsWith(`${section} `) ? title.slice(section.length + 1) : title;
 }
 ---
 
 <Base
-  title={`第${bundle.chapter}章 ${bundle.title}`}
+  title={fill(L.chapterSeoTitle, { chapter: bundle.chapter, title: bundle.title })}
   description={bundle.summary}
   type="article"
 >
   <header class="chapter-hero wrap">
-    <nav class="crumbs" aria-label="面包屑">
-      <a href="/radar/">雷达学习</a>
+    <nav class="crumbs" aria-label={L.breadcrumbAria}>
+      <a href="/radar/">{page.name}</a>
       <span class="slash">/</span>
       <span>{bundle.part}</span>
       <span class="slash">/</span>
-      <span>第 {bundle.chapter} 章</span>
+      <span>{fill(L.chapterNo, { n: bundle.chapter })}</span>
     </nav>
 
     <div class="chapter-hero-grid">
@@ -55,22 +61,27 @@ function stripNumber(title: string, section: string): string {
       </div>
 
       <div class="chapter-headline">
-        <h1>第 {bundle.chapter} 章 · {bundle.title}</h1>
+        <h1>{fill(L.chapterTitle, { chapter: bundle.chapter, title: bundle.title })}</h1>
         <div class="en">{bundle.titleEn}</div>
         <p class="summary">{bundle.summary}</p>
       </div>
 
       <div class="chapter-progress-card">
         <div class="chapter-progress-label">
-          <span>本章进度</span>
+          <span>{L.chapterProgress}</span>
           <b data-chapter-count>0 / {total}</b>
         </div>
         <div class="chapter-meter"><i data-chapter-meter></i></div>
-        <div class="chapter-progress-foot" data-chapter-foot>
-          0 节已读 · {total} 节待读
+        <div
+          class="chapter-progress-foot"
+          data-chapter-foot
+          data-foot-template={L.chapterProgressFoot}
+          data-foot-complete={L.chapterComplete}
+        >
+          {fill(L.chapterProgressFoot, { done: 0, left: total })}
         </div>
         {firstSection && (
-          <a class="study-ghost" href={radarHref(firstSection)}>从第一节开始 →</a>
+          <a class="study-ghost" href={radarHref(firstSection)}>{L.chapterStart}</a>
         )}
       </div>
     </div>
@@ -82,10 +93,14 @@ function stripNumber(title: string, section: string): string {
     </div>
   </section>
 
-  <section class="chapter-section-block wrap">
+  <section
+    class="chapter-section-block wrap"
+    data-mark-done={L.markDoneShort}
+    data-mark-undone={L.markUndoneShort}
+  >
     <div class="block-head">
-      <h2 class="block-title"><span class="idx mono">01</span>分节笔记</h2>
-      <span class="block-hint mono">{total} 节 · 约 {bundle.minutes} 分钟</span>
+      <h2 class="block-title"><span class="idx mono">{sectionsSection.index}</span>{sectionsSection.title}</h2>
+      <span class="block-hint mono">{sectionHint}</span>
     </div>
 
     <ol class="section-list">
@@ -99,12 +114,12 @@ function stripNumber(title: string, section: string): string {
             <div class="section-en">{section.data.titleEn}</div>
             <p class="section-summary">{section.data.summary}</p>
           </div>
-          <span class="section-min">{radarMinutes(section)} 分钟</span>
+          <span class="section-min">{radarMinutes(section)} {L.minutesUnit}</span>
           <button
             class="section-toggle"
             type="button"
             aria-pressed="false"
-            aria-label={`标记完成：${section.data.title}`}
+            aria-label={fill(L.markDone, { title: section.data.title })}
             data-toggle
           >✓</button>
         </li>
@@ -114,37 +129,37 @@ function stripNumber(title: string, section: string): string {
     {bundle.code && (
       <div class="code-practice" data-section-row data-id={bundle.code.id}>
         <div class="code-practice-text">
-          <div class="code-practice-label">MATLAB · 选读</div>
+          <div class="code-practice-label">{L.codeLabel}</div>
           <div class="code-practice-title">{bundle.code.data.title}</div>
           <p class="code-practice-desc">
-            {radarMinutes(bundle.code)} 分钟 · {bundle.code.data.summary}
+            {radarMinutes(bundle.code)} {L.minutesUnit} · {bundle.code.data.summary}
           </p>
         </div>
-        <a class="study-ghost" href={radarHref(bundle.code)}>阅读代码笔记 →</a>
+        <a class="study-ghost" href={radarHref(bundle.code)}>{L.codeCta}</a>
         <button
           class="section-toggle"
           type="button"
           aria-pressed="false"
-          aria-label={`标记完成：${bundle.code.data.title}`}
+          aria-label={fill(L.markDone, { title: bundle.code.data.title })}
           data-toggle
         >✓</button>
       </div>
     )}
   </section>
 
-  <nav class="chapter-pager wrap" aria-label="章节切换">
+  <nav class="chapter-pager wrap" aria-label={L.pagerAria}>
     {prev ? (
       <a href={chapterHref(prev.chapter)}>
-        <span class="label mono">← 上一章</span>
-        <span class="title">第 {prev.chapter} 章 · {prev.title}</span>
+        <span class="label mono">{L.prevChapter}</span>
+        <span class="title">{fill(L.chapterTitle, { chapter: prev.chapter, title: prev.title })}</span>
       </a>
     ) : (
       <span class="empty" aria-hidden="true"></span>
     )}
     {next ? (
       <a class="next" href={chapterHref(next.chapter)}>
-        <span class="label mono">下一章 →</span>
-        <span class="title">第 {next.chapter} 章 · {next.title}</span>
+        <span class="label mono">{L.nextChapter}</span>
+        <span class="title">{fill(L.chapterTitle, { chapter: next.chapter, title: next.title })}</span>
       </a>
     ) : (
       <span class="empty" aria-hidden="true"></span>
@@ -171,6 +186,11 @@ function stripNumber(title: string, section: string): string {
   const countEl = document.querySelector<HTMLElement>('[data-chapter-count]');
   const meterEl = document.querySelector<HTMLElement>('[data-chapter-meter]');
   const footEl = document.querySelector<HTMLElement>('[data-chapter-foot]');
+  const listEl = document.querySelector<HTMLElement>('[data-mark-done]');
+
+  function format(template: string | undefined, vars: Record<string, string | number>): string {
+    return (template ?? '').replace(/\{(\w+)\}/g, (_, key: string) => String(vars[key] ?? ''));
+  }
 
   function sync(): void {
     for (const row of rows) {
@@ -179,7 +199,9 @@ function stripNumber(title: string, section: string): string {
       const button = row.querySelector<HTMLButtonElement>('[data-toggle]');
       if (button) {
         button.setAttribute('aria-pressed', String(done));
-        button.title = done ? '取消完成' : '标记完成';
+        button.title = done
+          ? (listEl?.dataset.markUndone ?? '取消完成')
+          : (listEl?.dataset.markDone ?? '标记完成');
       }
     }
 
@@ -192,8 +214,8 @@ function stripNumber(title: string, section: string): string {
     if (footEl) {
       footEl.textContent =
         done === total && total > 0
-          ? '本章已读完，可以进入下一章。'
-          : `${done} 节已读 · ${total - done} 节待读`;
+          ? (footEl.dataset.footComplete ?? '本章已读完，可以进入下一章。')
+          : format(footEl.dataset.footTemplate, { done, left: total - done });
     }
   }
 

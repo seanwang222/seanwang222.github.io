@@ -1,75 +1,63 @@
 ---
 import Base from '../layouts/Base.astro';
-import NoteCard from '../components/NoteCard.astro';
 import RadarScope from '../components/RadarScope.astro';
 import '../styles/radar.css';
-import { site } from '../data/site';
-import { timeline, kindMeta } from '../data/timeline';
-import { getNotes, buildGraph } from '../lib/notes';
+import { getSite, getPage, labelsOf, fill, textOf, sectionOf } from '../lib/content';
+import { getTimeline, buildKindMeta } from '../lib/timeline';
 import { buildChapters, getRadarNotes, getTotals } from '../lib/radar';
+import { getProjects } from '../lib/projects';
 import github from '../data/github.json';
 
-const notes = await getNotes();
-const featured = notes.filter((note) => note.data.featured).slice(0, 3);
-const graph = buildGraph(notes);
-const linkCount = graph.links.filter((link) => link.type === 'link').length;
-const latestNote = notes[0];
-const radarTotals = getTotals(buildChapters(await getRadarNotes()));
-const recentEvents = [...timeline]
-  .sort((a, b) => (a.date < b.date ? 1 : -1))
-  .slice(0, 4);
+const site = await getSite();
+const page = await getPage('home');
+const L = labelsOf(page);
+const kindMeta = buildKindMeta(labelsOf(await getPage('timeline')));
 
-const entries = [
-  {
-    href: '/knowledge/',
-    title: '知识空间',
-    desc: '工程笔记与随想，按双向链接组织，不从分类开始。',
-    meta: `${notes.length} 篇`,
-    idx: '01',
-  },
-  {
-    href: '/graph/',
-    title: '知识图谱',
-    desc: '把笔记之间的引用画出来，孤立节点就是待补的链接。',
-    meta: `${graph.nodes.length} 节点 / ${linkCount} 链接`,
-    idx: '02',
-  },
-  {
-    href: '/timeline/',
-    title: '时间线',
-    desc: '按日期排下来的记录：里程碑、功能、修复与写作。',
-    meta: `${timeline.length} 条`,
-    idx: '03',
-  },
-  {
-    href: '/footprint/',
-    title: '数据足迹',
-    desc: '提交节律、活跃时段与语言构成，全部由 GitHub 数据算出。',
-    meta: `${github.totals.commits} 次提交`,
-    idx: '04',
-  },
-];
+const radarTotals = getTotals(buildChapters(await getRadarNotes()));
+const timeline = await getTimeline();
+const projects = await getProjects();
+const recentEvents = timeline.slice(0, 4);
+const latestEvent = recentEvents[0];
+
+const entriesSection = sectionOf(page, 'entries');
+const recentSection = sectionOf(page, 'recent');
+
+const entryVars = {
+  sections: radarTotals.sections,
+  projects: projects.length,
+  events: timeline.length,
+  commits: github.totals.commits,
+};
+const entries = (page.lists.entries ?? []).map((entry, index) => ({
+  ...entry,
+  idx: String(index + 1).padStart(2, '0'),
+  meta: fill(entry.meta, entryVars),
+}));
+const radarDesc = fill(textOf(page, 'radarDesc'), {
+  chapters: radarTotals.chapters,
+  sections: radarTotals.sections,
+});
 ---
 
 <Base description={site.intro}>
   <section class="hero">
     <div class="wrap hero-grid">
       <div class="hero-main">
-        <div class="eyebrow" data-reveal>Personal knowledge space · 2019 — 2026</div>
+        <div class="eyebrow" data-reveal>{page.eyebrow}</div>
 
         <h1 class="hero-title" data-reveal data-reveal-delay="60">
-          {site.tagline}
+          {site.name}
         </h1>
 
-        <p class="hero-intro" data-reveal data-reveal-delay="120">{site.intro}</p>
+        <p class="hero-intro" data-reveal data-reveal-delay="120">{site.role} · {site.city}</p>
 
         <div class="hero-actions" data-reveal data-reveal-delay="180">
-          <a class="action-primary" href="/knowledge/">
-            进入知识空间
+          <a class="action-primary" href="/radar/">
+            {L.primaryAction}
             <span aria-hidden="true">→</span>
           </a>
           <a class="action-ghost" href={site.links.github} target="_blank" rel="noreferrer">
-            GitHub ↗
+            {L.secondaryAction}
           </a>
         </div>
 
@@ -78,36 +66,32 @@ const entries = [
         </p>
       </div>
 
-      <aside class="file-card" data-reveal data-reveal-delay="140" aria-label="站点概览">
+      <aside class="file-card" data-reveal data-reveal-delay="140" aria-label={L.overviewAria}>
         <div class="file-head mono">
-          <span>INDEX CARD</span>
-          <span class="file-no">NO. 001</span>
+          <span>{L.indexCard}</span>
+          <span class="file-no">{L.indexCardNo}</span>
         </div>
         <dl class="file-rows">
           <div class="file-row">
-            <dt class="mono">笔记</dt>
-            <dd class="serif num">{String(notes.length).padStart(2, '0')}</dd>
-          </div>
-          <div class="file-row">
-            <dt class="mono">提交</dt>
+            <dt class="mono">{L.cardCommits}</dt>
             <dd class="serif num">{github.totals.commits}</dd>
           </div>
           <div class="file-row">
-            <dt class="mono">活跃日</dt>
+            <dt class="mono">{L.cardActiveDays}</dt>
             <dd class="serif num">{github.totals.activeDays}</dd>
           </div>
           <div class="file-row">
-            <dt class="mono">最近更新</dt>
-            <dd class="mono sm">{latestNote.data.date.toISOString().slice(0, 10).replace(/-/g, '.')}</dd>
+            <dt class="mono">{L.cardUpdated}</dt>
+            <dd class="mono sm">{latestEvent.date.replace(/-/g, '.')}</dd>
           </div>
           <div class="file-row">
-            <dt class="mono">合肥时间</dt>
+            <dt class="mono">{L.cardCityTime}</dt>
             <dd class="mono sm" data-clock>—</dd>
           </div>
         </dl>
         <div class="file-foot mono">
           <span class="pulse" aria-hidden="true"></span>
-          <span>last commit · {github.recent[0]?.sha ?? '—'}</span>
+          <span>{L.lastCommitPrefix}{github.recent[0]?.sha ?? '—'}</span>
         </div>
       </aside>
     </div>
@@ -117,40 +101,24 @@ const entries = [
     <a class="radar-promo" href="/radar/" data-reveal>
       <RadarScope class="radar-promo-scope" caption="RADAR" />
       <div class="radar-promo-body">
-        <div class="eyebrow">Daily study · 雷达系统</div>
-        <h2 class="radar-promo-title">雷达系统分析与设计</h2>
-        <p class="radar-promo-desc">
-          《雷达系统分析与设计（MATLAB版）》的 18 章导读与 117 篇分节笔记。
-          每天按章节顺序读几节，公式、图表和配套代码都在同一页，读完点一下就算完成。
-        </p>
+        <div class="eyebrow">{L.radarEyebrow}</div>
+        <h2 class="radar-promo-title">{L.radarTitle}</h2>
+        <p class="radar-promo-desc">{radarDesc}</p>
         <div class="radar-promo-meta mono">
-          <span>{radarTotals.chapters} 章</span>
-          <span>{radarTotals.sections} 节</span>
-          <span>{radarTotals.code} 篇代码实践</span>
-          <span>约 {radarTotals.hours} 小时</span>
+          <span>{radarTotals.chapters} {L.radarStatChapters}</span>
+          <span>{radarTotals.sections} {L.radarStatSections}</span>
+          <span>{radarTotals.code} {L.radarStatCode}</span>
+          <span>{L.radarStatHoursPrefix} {radarTotals.hours} {L.radarStatHours}</span>
         </div>
       </div>
-      <span class="radar-promo-cta">今日学习 →</span>
+      <span class="radar-promo-cta">{L.radarCta}</span>
     </a>
   </section>
 
   <section class="section wrap">
     <div class="section-head" data-reveal>
-      <h2 class="section-title"><span class="idx mono">01</span>精选笔记</h2>
-      <a class="arrow-link" href="/knowledge/">全部 {notes.length} 篇 <span class="arw">→</span></a>
-    </div>
-
-    <div class="note-list">
-      {featured.map((note, index) => (
-        <NoteCard note={note} index={index} />
-      ))}
-    </div>
-  </section>
-
-  <section class="section wrap">
-    <div class="section-head" data-reveal>
-      <h2 class="section-title"><span class="idx mono">02</span>四个入口</h2>
-      <span class="faint mono micro">按需要去到的地方</span>
+      <h2 class="section-title"><span class="idx mono">{entriesSection.index}</span>{entriesSection.title}</h2>
+      <span class="faint mono micro">{entriesSection.hint}</span>
     </div>
 
     <div class="entry-grid">
@@ -170,8 +138,8 @@ const entries = [
 
   <section class="section wrap">
     <div class="section-head" data-reveal>
-      <h2 class="section-title"><span class="idx mono">03</span>最近记录</h2>
-      <a class="arrow-link" href="/timeline/">完整时间线 <span class="arw">→</span></a>
+      <h2 class="section-title"><span class="idx mono">{recentSection.index}</span>{recentSection.title}</h2>
+      <a class="arrow-link" href={recentSection.linkHref}>{recentSection.linkLabel} <span class="arw">→</span></a>
     </div>
 
     <ul class="recent-list">
@@ -188,16 +156,6 @@ const entries = [
     </ul>
   </section>
 
-  <section class="wrap closing">
-    <div class="closing-inner" data-reveal>
-      <span class="quote-mark serif" aria-hidden="true">”</span>
-      <p class="closing-text">
-        不写下来的判断，等于没有判断。<br />
-        所以这里存的不是结论，是得出结论的过程。
-      </p>
-      <a class="arrow-link" href="/knowledge/knowledge-garden/">读《知识花园需要链接》 <span class="arw">→</span></a>
-    </div>
-  </section>
 </Base>
 
 <script>
@@ -420,11 +378,6 @@ const entries = [
     }
   }
 
-  .note-list {
-    display: block;
-    border-bottom: 1px solid var(--line-soft);
-  }
-
   /* 入口网格 */
   .entry-grid {
     display: grid;
@@ -549,37 +502,6 @@ const entries = [
     color: var(--paper-faint);
     max-width: 70ch;
     text-wrap: pretty;
-  }
-
-  /* 收尾 */
-  .closing {
-    margin-top: clamp(40px, 8vw, 96px);
-  }
-
-  .closing-inner {
-    position: relative;
-    padding: clamp(38px, 6vw, 64px) clamp(8px, 4vw, 48px);
-    border-top: 1px solid var(--line);
-    border-bottom: 1px solid var(--line);
-    text-align: center;
-  }
-
-  .quote-mark {
-    display: block;
-    font-size: 3.4rem;
-    line-height: 0.4;
-    color: var(--brass);
-    opacity: 0.35;
-    margin-bottom: 22px;
-  }
-
-  .closing-text {
-    font-size: clamp(1.25rem, 2.6vw, 1.75rem);
-    line-height: 1.75;
-    letter-spacing: -0.01em;
-    color: var(--paper-strong);
-    margin-bottom: 24px;
-    text-wrap: balance;
   }
 
   @media (max-width: 900px) {

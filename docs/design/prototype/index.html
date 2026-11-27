@@ -469,8 +469,7 @@ html, body { margin: 0; padding: 0; background: var(--ink-0); }
       </a>
 
       <nav class="nav" aria-label="主导航">
-        <a class="nav-link" href="#stub" data-stub="知识空间"><span class="nav-label">知识空间</span><span class="nav-en">Knowledge</span></a>
-        <a class="nav-link" href="#stub" data-stub="知识图谱"><span class="nav-label">知识图谱</span><span class="nav-en">Graph</span></a>
+        <a class="nav-link" href="#stub" data-stub="雷达学习"><span class="nav-label">雷达学习</span><span class="nav-en">Radar</span></a>
         <a class="nav-link" href="#stub" data-stub="时间线"><span class="nav-label">时间线</span><span class="nav-en">Timeline</span></a>
         <a class="nav-link" href="#stub" data-stub="作品"><span class="nav-label">作品</span><span class="nav-en">Projects</span></a>
         <a class="nav-link" href="#stub" data-stub="足迹"><span class="nav-label">足迹</span><span class="nav-en">Footprint</span></a>
@@ -486,7 +485,7 @@ html, body { margin: 0; padding: 0; background: var(--ink-0); }
     </div>
 
     <div class="mobile-nav" id="mobile-nav" hidden>
-      <a class="mobile-link" href="#stub" data-stub="知识空间"><span>知识空间</span><span class="en">Knowledge</span></a>
+      <a class="mobile-link" href="#stub" data-stub="雷达学习"><span>雷达学习</span><span class="en">Radar</span></a>
       <a class="mobile-link" href="#stub" data-stub="作品"><span>作品</span><span class="en">Projects</span></a>
       <a class="mobile-link" href="#photos" data-page="photos"><span>影像</span><span class="en">Photography</span></a>
       <a class="mobile-link cta" href="#resume" data-page="resume"><span>简历</span><span class="en">Résumé</span></a>
@@ -519,7 +518,7 @@ html, body { margin: 0; padding: 0; background: var(--ink-0); }
               </div>
               <p class="page-lede" style="margin-top:18px" data-reveal>
                 我在合肥写前端与桌面应用，主力栈是 Electron + React + TypeScript，站点与工具链走 Astro 全静态。
-                偏好把状态与结论写下来：架构文档逐条标 <span class="mono">file:line</span>，回归用例串成一条命令，踩过的坑连根写进笔记。
+                偏好把状态与结论写进架构文档：逐条标 <span class="mono">file:line</span>，回归用例串成一条命令，协议行为用 mock 服务验证。
                 现在做的事情是让用户的数据先落在自己机器上，云盘只当同步通道。
               </p>
             </section>
@@ -527,7 +526,7 @@ html, body { margin: 0; padding: 0; background: var(--ink-0); }
             <section class="section">
               <div class="section-head" data-reveal>
                 <h2 class="section-title"><span class="idx">02</span>核心能力</h2>
-                <a class="arrow-link" href="#stub" data-stub="知识空间">证据都在笔记里 <span class="arw">→</span></a>
+                <a class="arrow-link" href="#stub" data-stub="项目源码">证据都在项目源码里 <span class="arw">→</span></a>
               </div>
 
               <div class="strength" data-reveal>
@@ -535,7 +534,7 @@ html, body { margin: 0; padding: 0; background: var(--ink-0); }
                 <div>
                   <h3>桌面应用的落盘时序</h3>
                   <p class="claim">主/渲染分层，回填完成前一律丢弃写库请求；写盘走 <span class="mono">.tmp</span> + 同卷 rename 原子替换。半截 JSON 不会被误判成「本机为空」推上云端。</p>
-                  <a class="proof" href="#stub" data-stub="笔记">↳ 证据 · 笔记《原子写与 ready 闸门》</a>
+                  <a class="proof" href="#stub" data-stub="项目源码">↳ 证据 · DayMark 源码 persistence / sync / stats 模块</a>
                 </div>
               </div>
 
@@ -544,7 +543,7 @@ html, body { margin: 0; padding: 0; background: var(--ink-0); }
                 <div>
                   <h3>按真机语义实现协议，而不是按文档常识</h3>
                   <p class="claim">坚果云用 409 表示路径不存在，也不是 404。目录逐级 MKCOL，连接自检用 PROPFIND 定位缺在哪一层，提示里直接给出该层实际有哪些目录。</p>
-                  <a class="proof" href="#stub" data-stub="笔记">↳ 证据 · 笔记《坚果云用 409 表示路径不存在》</a>
+                  <a class="proof" href="#stub" data-stub="项目源码">↳ 证据 · DayMark 源码 webdav 模块</a>
                 </div>
               </div>
 
@@ -553,7 +552,7 @@ html, body { margin: 0; padding: 0; background: var(--ink-0); }
                 <div>
                   <h3>把「我以为的行为」变成「跑一次就知道的行为」</h3>
                   <p class="claim">backup / stats / webdav / todo / persistence / config 六套回归串成一条命令，mock 服务验证协议语义，pre-commit 据此把关，不触碰真实账号。</p>
-                  <a class="proof" href="#stub" data-stub="笔记">↳ 证据 · 笔记《六套回归，串成一条命令》</a>
+                  <a class="proof" href="#stub" data-stub="项目源码">↳ 证据 · DayMark 源码 tests 与 pre-commit 配置</a>
                 </div>
               </div>
 
@@ -561,8 +560,8 @@ html, body { margin: 0; padding: 0; background: var(--ink-0); }
                 <span class="n">04</span>
                 <div>
                   <h3>内容工程：Markdown 即数据源</h3>
-                  <p class="claim">内容集合 + zod 校验 frontmatter，编译期解析 <span class="mono">[[双链]]</span> 生成反链与图谱节点，零运行时数据库、零第三方请求。</p>
-                  <a class="proof" href="#stub" data-stub="笔记">↳ 证据 · 本站源码与《知识花园需要链接》</a>
+                  <p class="claim">内容集合 + zod 校验 frontmatter，雷达公式与 Mermaid 图在构建期处理，学习进度只保存在本机浏览器。</p>
+                  <a class="proof" href="#stub" data-stub="项目源码">↳ 证据 · 本站源码与 GitHub Actions 配置</a>
                 </div>
               </div>
             </section>
@@ -591,9 +590,9 @@ html, body { margin: 0; padding: 0; background: var(--ink-0); }
                 <div class="exp-when"><time>2026.10</time> — 至今</div>
                 <div>
                   <h3 class="exp-role">站点与知识系统</h3>
-                  <p class="exp-org">个人知识空间 <span class="loc">/ seanwang222.github.io</span></p>
+                  <p class="exp-org">个人站点 <span class="loc">/ seanwang222.github.io</span></p>
                   <ul>
-                    <li>Astro 5 全静态：8 个页面、13 篇笔记、双向链接与力导向图谱。</li>
+                    <li>Astro 5 全静态：雷达学习、项目档案、时间线与提交足迹。</li>
                     <li>数据足迹由 GitHub API 构建前落盘，页面运行时不发请求。</li>
                     <li>GitHub Actions 一条流水线：刷新数据 → 构建 → 发布 Pages。</li>
                   </ul>
@@ -673,7 +672,7 @@ html, body { margin: 0; padding: 0; background: var(--ink-0); }
                 <h2 class="section-title"><span class="idx">05</span>其他</h2>
               </div>
               <div class="extras" style="margin-top:14px">
-                <div class="extra"><span class="k">写作</span><span class="v">13 篇工程笔记 <a href="#stub" data-stub="知识空间">→</a></span></div>
+                <div class="extra"><span class="k">学习</span><span class="v">18 章雷达课程 <a href="#stub" data-stub="雷达学习">→</a></span></div>
                 <div class="extra"><span class="k">影像</span><span class="v">6 帧 <a href="#photos">→</a></span></div>
                 <div class="extra is-todo"><span class="k">语言</span><span class="v">待填</span></div>
                 <div class="extra is-todo"><span class="k">认证</span><span class="v">待填</span></div>
@@ -705,10 +704,10 @@ html, body { margin: 0; padding: 0; background: var(--ink-0); }
 
           <article class="proj" data-reveal>
             <div>
-              <div class="proj-name"><h3>Personal Space</h3><span class="zh">个人知识空间</span></div>
-              <p class="proj-tag">知识应该自己长成网络，而不是堆成列表。</p>
+              <div class="proj-name"><h3>Personal Space</h3><span class="zh">个人站点</span></div>
+              <p class="proj-tag">雷达学习、项目档案与提交足迹的静态站点。</p>
               <ul>
-                <li><b>内容即仓库</b>：一篇一个 Markdown，push 即发布，历史即版本。</li>
+                <li><b>内容即仓库</b>：页面与学习资料使用 Markdown，push 后自动构建发布。</li>
                 <li><b>足迹不手填</b>：热力图、时段分布与活跃天数全部由真实提交算出。</li>
               </ul>
             </div>
@@ -816,7 +815,7 @@ html, body { margin: 0; padding: 0; background: var(--ink-0); }
         <div class="col">
           <div class="foot-label">站点</div>
           <ul class="foot-list">
-            <li><a class="link-quiet" href="#stub" data-stub="知识空间">知识空间</a></li>
+            <li><a class="link-quiet" href="#stub" data-stub="雷达学习">雷达学习</a></li>
             <li><a class="link-quiet" href="#stub" data-stub="作品">作品</a></li>
             <li><a class="link-quiet" href="#photos">影像</a></li>
             <li><a class="link-quiet" href="#resume">简历</a></li>
