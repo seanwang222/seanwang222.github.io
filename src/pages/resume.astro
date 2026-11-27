@@ -1,0 +1,375 @@
+---
+import Base from '../layouts/Base.astro';
+import { getSite } from '../lib/content';
+import { resume } from '../data/resume';
+import ResumeHeader from '../components/resume/ResumeHeader.astro';
+import ResumeSection from '../components/resume/ResumeSection.astro';
+import ResumeExperience from '../components/resume/ResumeExperience.astro';
+import ResumeProjects from '../components/resume/ResumeProjects.astro';
+import ResumeResearch from '../components/resume/ResumeResearch.astro';
+import ResumeSidebar from '../components/resume/ResumeSidebar.astro';
+
+const site = await getSite();
+const description = `${site.name} 的个人简历：系统设计与软件开发、协同导航研究、项目经历、科研成果与技能。`;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: site.name,
+  jobTitle: resume.basics.headline,
+  email: site.links.email,
+  url: 'https://seanwang222.github.io/resume/',
+  sameAs: [site.links.github],
+  address: {
+    '@type': 'PostalAddress',
+    addressLocality: site.city,
+    addressCountry: 'CN',
+  },
+};
+---
+
+<Base title="简历" description={description}>
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  </Fragment>
+
+  <div class="wrap resume-page">
+    <ResumeHeader site={site} />
+
+    <div class="resume-grid">
+      <div class="resume-main">
+        <ResumeSection index="01" title="摘要" en="Summary">
+          <div class="summary" data-reveal>
+            {resume.summary.map((paragraph) => <p>{paragraph}</p>)}
+          </div>
+        </ResumeSection>
+
+        <ResumeSection index="02" title="核心能力" en="Strengths">
+          <div class="strength-list">
+            {resume.strengths.map((strength, index) => (
+              <article class="strength" data-reveal>
+                <span class="strength-index mono">{String(index + 1).padStart(2, '0')}</span>
+                <div>
+                  <h3>{strength.claim}</h3>
+                  <p>{strength.proof}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+        </ResumeSection>
+
+        <ResumeExperience />
+        <ResumeProjects />
+        <ResumeResearch />
+      </div>
+
+      <ResumeSidebar site={site} />
+    </div>
+
+    <footer class="resume-note mono">
+      <span>最后更新 · {resume.updated.replaceAll('-', '.')}</span>
+      <span>{resume.sourceNote}</span>
+    </footer>
+  </div>
+</Base>
+
+<script>
+  const printButton = document.querySelector<HTMLButtonElement>('[data-print]');
+  const previewButton = document.querySelector<HTMLButtonElement>('[data-print-preview]');
+  let previewing = false;
+
+  const setPreview = (next: boolean) => {
+    previewing = next;
+    document.body.classList.toggle('is-print', next);
+    if (previewButton) {
+      previewButton.setAttribute('aria-pressed', String(next));
+      previewButton.textContent = next ? '退出预览' : '打印预览';
+    }
+  };
+
+  printButton?.addEventListener('click', () => window.print());
+  previewButton?.addEventListener('click', () => setPreview(!previewing));
+
+  window.addEventListener('beforeprint', () => document.body.classList.add('is-print'));
+  window.addEventListener('afterprint', () => {
+    if (!previewing) document.body.classList.remove('is-print');
+  });
+</script>
+
+<style>
+  .resume-page {
+    padding-bottom: 20px;
+  }
+
+  .resume-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(262px, 0.85fr);
+    gap: clamp(30px, 5vw, 68px);
+    align-items: start;
+  }
+
+  .resume-main {
+    min-width: 0;
+  }
+
+  .summary {
+    display: grid;
+    gap: 12px;
+    padding-top: 18px;
+  }
+
+  .summary p {
+    max-width: 66ch;
+    font-size: 0.96rem;
+    line-height: 1.9;
+    color: var(--paper-dim);
+    text-wrap: pretty;
+  }
+
+  .strength-list {
+    display: grid;
+  }
+
+  .strength {
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr);
+    gap: 16px;
+    padding-block: 19px;
+    border-bottom: 1px solid var(--line-soft);
+  }
+
+  .strength:last-child {
+    border-bottom: 0;
+    padding-bottom: 4px;
+  }
+
+  .strength-index {
+    padding-top: 5px;
+    font-size: 0.64rem;
+    letter-spacing: 0.1em;
+    color: var(--brass);
+    opacity: 0.7;
+  }
+
+  .strength h3 {
+    font-size: 1rem;
+  }
+
+  .strength p {
+    margin-top: 7px;
+    max-width: 64ch;
+    font-size: 0.88rem;
+    line-height: 1.8;
+    color: var(--paper-dim);
+    text-wrap: pretty;
+  }
+
+  .resume-note {
+    display: flex;
+    justify-content: space-between;
+    gap: 18px;
+    flex-wrap: wrap;
+    margin-top: clamp(38px, 6vw, 70px);
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+    font-size: 0.64rem;
+    letter-spacing: 0.05em;
+    color: var(--paper-faint);
+  }
+
+  @media (max-width: 900px) {
+    .resume-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 560px) {
+    .strength {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 5px;
+    }
+
+    .strength-index {
+      padding-top: 0;
+    }
+  }
+</style>
+
+<style is:global>
+  @page {
+    size: A4;
+    margin: 10mm 11mm;
+  }
+
+  body.is-print {
+    --ink-0: #ffffff;
+    --paper: #1c1c1c;
+    --paper-strong: #000000;
+    --paper-dim: #333333;
+    --paper-faint: #555555;
+    --brass: #8a6a2f;
+    --brass-soft: rgba(138, 106, 47, 0.08);
+    --brass-line: rgba(138, 106, 47, 0.35);
+    --jade: #3f665c;
+    --line: rgba(0, 0, 0, 0.16);
+    --line-soft: rgba(0, 0, 0, 0.09);
+    --line-strong: rgba(0, 0, 0, 0.28);
+    background: #ffffff;
+    color: #1c1c1c;
+    font-size: 0.78rem;
+    line-height: 1.45;
+    letter-spacing: 0;
+  }
+
+  body.is-print::before,
+  body.is-print::after,
+  body.is-print .site-header,
+  body.is-print .site-footer,
+  body.is-print .no-print {
+    display: none !important;
+  }
+
+  body.is-print [data-reveal] {
+    opacity: 1;
+    transform: none;
+    animation: none !important;
+  }
+
+  body.is-print .resume-page {
+    max-width: none;
+    padding: 0;
+  }
+
+  body.is-print .resume-head {
+    padding: 0 0 6mm;
+  }
+
+  body.is-print .resume-head h1 {
+    font-size: 25pt;
+  }
+
+  body.is-print .resume-sign {
+    display: none;
+  }
+
+  body.is-print .resume-headline {
+    font-size: 10pt;
+  }
+
+  body.is-print .resume-grid {
+    grid-template-columns: minmax(0, 1.6fr) minmax(150px, 0.8fr);
+    gap: 6mm;
+  }
+
+  body.is-print .resume-aside {
+    position: static;
+    display: grid;
+    gap: 4mm;
+  }
+
+  body.is-print .resume-section {
+    padding-block: 1mm !important;
+  }
+
+  body.is-print .section-title {
+    font-size: 11pt !important;
+  }
+
+  body.is-print .section-en,
+  body.is-print .chip,
+  body.is-print .project-tags,
+  body.is-print .project ul,
+  body.is-print .education-details,
+  body.is-print .honor-role,
+  body.is-print .strength p,
+  body.is-print .pulse {
+    display: none !important;
+  }
+
+  body.is-print .summary p,
+  body.is-print .strength p,
+  body.is-print .experience li,
+  body.is-print .project-summary,
+  body.is-print .project li,
+  body.is-print .extra-list dd {
+    font-size: 8pt !important;
+    line-height: 1.4 !important;
+  }
+
+  body.is-print .experience,
+  body.is-print .education,
+  body.is-print .project,
+  body.is-print .paper-list li,
+  body.is-print .patent-list li,
+  body.is-print .honor-list li,
+  body.is-print .strength {
+    break-inside: avoid !important;
+  }
+
+  body.is-print .experience,
+  body.is-print .education,
+  body.is-print .project {
+    padding-block: 2mm !important;
+  }
+
+  body.is-print .strength,
+  body.is-print .paper-list li,
+  body.is-print .patent-list li {
+    padding-block: 0.8mm !important;
+  }
+
+  body.is-print .honor-list {
+    font-size: 7.5pt !important;
+    line-height: 1.5 !important;
+  }
+
+  body.is-print .honor-list li {
+    display: inline !important;
+    padding: 0 !important;
+    border: 0 !important;
+  }
+
+  body.is-print .honor-list li div,
+  body.is-print .honor-list li .honor-title {
+    display: inline !important;
+  }
+
+  body.is-print .honor-list li::after {
+    content: "；";
+  }
+
+  body.is-print .honor-list li:last-child::after {
+    content: "。";
+  }
+
+  body.is-print .honor-list time {
+    display: none !important;
+  }
+
+  body.is-print .research-block + .research-block {
+    margin-top: 3mm !important;
+  }
+
+  body.is-print .contact-card {
+    padding: 4mm;
+    background: none;
+  }
+
+  body.is-print .contact-card::after {
+    display: none;
+  }
+
+  body.is-print .card-row {
+    padding-block: 2mm;
+  }
+
+  body.is-print .resume-note {
+    margin-top: 5mm;
+    padding-top: 3mm;
+    font-size: 6.5pt;
+  }
+
+  body.is-print a {
+    color: inherit;
+    border-bottom: 0;
+  }
+</style>

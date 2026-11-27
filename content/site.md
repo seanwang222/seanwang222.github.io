@@ -23,6 +23,10 @@ nav:
   - href: /footprint/
     label: 足迹
     en: Footprint
+resume:
+  href: /resume/
+  label: 简历
+  en: Résumé
 labels:
   titleSuffix: 个人站点
   skipToContent: 跳到正文

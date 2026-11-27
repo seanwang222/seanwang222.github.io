@@ -12,5 +12,7 @@ Thumbs.db
 
 # 摄影原图不入库，只提交构建后的 web 尺寸图（docs/design/resume-and-photography.md §3.6）
 photos-raw/
+# 简历原始 Word 含私人信息，只提交整理后的 src/data/resume.ts
+content/cv/
 # 图像生成的中间产物（PNG 原图，已另存为 prototype/assets/*.jpg）
 vibe_images/

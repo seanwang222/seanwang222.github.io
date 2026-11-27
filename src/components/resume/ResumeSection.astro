@@ -1,0 +1,42 @@
+---
+interface Props {
+  index: string;
+  title: string;
+  en: string;
+  class?: string;
+}
+
+const { index, title, en, class: className } = Astro.props;
+---
+
+<section class:list={['resume-section', className]}>
+  <div class="section-head" data-reveal>
+    <h2 class="section-title"><span class="idx mono">{index}</span>{title}</h2>
+    <span class="section-en mono">{en}</span>
+  </div>
+  <slot />
+</section>
+
+<style>
+  .resume-section {
+    padding-block: clamp(34px, 5vw, 58px);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .resume-section:last-child {
+    border-bottom: 0;
+  }
+
+  .section-en {
+    font-size: 0.62rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--paper-faint);
+  }
+
+  @media (max-width: 560px) {
+    .section-en {
+      display: none;
+    }
+  }
+</style>

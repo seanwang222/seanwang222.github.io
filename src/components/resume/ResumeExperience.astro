@@ -1,0 +1,162 @@
+---
+import { resume } from '../../data/resume';
+import ResumeSection from './ResumeSection.astro';
+---
+
+<ResumeSection index="03" title="工作经历" en="Experience">
+  <div class="experience-list">
+    {resume.experience.map((item) => (
+      <article class="experience" data-reveal>
+        <div class="experience-when mono">
+          <time datetime={item.from.replace('.', '-')}>{item.from}</time>
+          <span>— {item.to ?? '至今'}</span>
+        </div>
+        <div class="experience-body">
+          <h3>{item.role}</h3>
+          <p class="experience-org">{item.org}{item.location && <span> / {item.location}</span>}</p>
+          <ul>
+            {item.bullets.map((bullet) => <li>{bullet}</li>)}
+          </ul>
+        </div>
+      </article>
+    ))}
+  </div>
+</ResumeSection>
+
+<ResumeSection index="04" title="教育经历" en="Education">
+  <div class="education-list">
+    {resume.education.map((item) => (
+      <article class="education" data-reveal>
+        <div class="education-when mono">
+          <time datetime={item.from.replace('.', '-')}>{item.from}</time>
+          <span>— {item.to}</span>
+        </div>
+        <div class="education-body">
+          <h3>{item.school}</h3>
+          <p class="education-degree">{item.degree}</p>
+          <ul class="education-details">
+            {item.details.map((detail) => <li>{detail}</li>)}
+          </ul>
+        </div>
+      </article>
+    ))}
+  </div>
+</ResumeSection>
+
+<style>
+  .experience-list,
+  .education-list {
+    display: grid;
+  }
+
+  .experience,
+  .education {
+    display: grid;
+    grid-template-columns: 108px minmax(0, 1fr);
+    gap: 22px;
+    padding-block: 22px;
+    border-bottom: 1px solid var(--line-soft);
+  }
+
+  .experience:last-child,
+  .education:last-child {
+    border-bottom: 0;
+    padding-bottom: 4px;
+  }
+
+  .experience-when,
+  .education-when {
+    display: grid;
+    align-content: start;
+    gap: 2px;
+    padding-top: 4px;
+    font-size: 0.68rem;
+    letter-spacing: 0.04em;
+    color: var(--paper-faint);
+  }
+
+  .experience h3,
+  .education h3 {
+    font-size: 1.04rem;
+  }
+
+  .experience-org,
+  .education-degree {
+    margin-top: 4px;
+    font-size: 0.88rem;
+    color: var(--brass);
+  }
+
+  .experience-org span {
+    color: var(--paper-faint);
+  }
+
+  .experience ul {
+    display: grid;
+    gap: 7px;
+    margin-top: 13px;
+    list-style: none;
+  }
+
+  .experience li {
+    position: relative;
+    padding-left: 17px;
+    max-width: 68ch;
+    font-size: 0.9rem;
+    line-height: 1.8;
+    color: var(--paper-dim);
+    text-wrap: pretty;
+  }
+
+  .experience li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.85em;
+    width: 8px;
+    height: 1px;
+    background: var(--brass-line);
+  }
+
+  .education-details {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    margin-top: 12px;
+    list-style: none;
+    font-size: 0.8rem;
+    line-height: 1.7;
+    color: var(--paper-faint);
+  }
+
+  .education-details li {
+    position: relative;
+    padding-left: 11px;
+  }
+
+  .education-details li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.72em;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--line-strong);
+  }
+
+  @media (max-width: 620px) {
+    .experience,
+    .education {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 8px;
+    }
+
+    .experience-when,
+    .education-when {
+      display: flex;
+      gap: 8px;
+      padding-top: 0;
+    }
+  }
+</style>

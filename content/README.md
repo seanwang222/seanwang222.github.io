@@ -1,12 +1,12 @@
 # 内容源说明
 
-这个目录是站点的**唯一可编辑内容源**。页面只负责布局与交互，文案、雷达资料、导航、时间线和作品都在这里读取；改完 Markdown 后重新构建即可生效。
+这个目录是站点的主要内容源。页面只负责布局与交互，文案、雷达资料、导航、时间线和作品都在这里读取；个人简历因为需要精确控制打印分页，使用 `src/data/resume.ts` 作为结构化数据源。改完 Markdown 后重新构建即可生效。
 
 ```text
 content/
 ├── README.md          # 本文件：页面架构、菜单与编辑规则
 ├── site.md            # 站点身份、社交链接、主导航、页脚
-├── pages/             # 6 个页面的框架文案
+├── pages/             # 6 个 Markdown 页面的框架文案（简历正文在 src/data/resume.ts）
 │   ├── home.md
 │   ├── radar.md
 │   ├── timeline.md
@@ -29,11 +29,12 @@ content/
 | `/timeline/` | 时间线 | `pages/timeline.md` | `timeline/*.md` | 年份分组、类型筛选 |
 | `/projects/` | 作品 | `pages/projects.md` | `projects/*.md` | 精选项目、其他项目 |
 | `/footprint/` | 数据足迹 | `pages/footprint.md` | `src/data/github.json` | 提交节律、时段、语言、仓库 |
+| `/resume/` | 个人简历 | — | `src/data/resume.ts` | 深色屏幕版、浅色 A4 打印版 |
 | `/404` | 404 | `pages/404.md` | — | — |
 
 ## 菜单分类
 
-主导航与页脚菜单都读取 `site.md` 的 `nav`，顺序即显示顺序：
+主导航与页脚菜单读取 `site.md` 的 `nav`，顺序即显示顺序；「简历」是独立 CTA，读取 `site.md` 的 `resume`：
 
 | 菜单 | 英文 | 路由 | 对应内容 |
 | --- | --- | --- | --- |
@@ -41,6 +42,7 @@ content/
 | 时间线 | Timeline | `/timeline/` | `content/timeline/` |
 | 作品 | Projects | `/projects/` | `content/projects/` |
 | 足迹 | Footprint | `/footprint/` | `src/data/github.json` |
+| 简历 | Résumé | `/resume/` | `src/data/resume.ts` |
 
 首页不占一个菜单项，品牌名回到 `/`。首页的「站点入口」在 `pages/home.md` 的 `lists.entries` 中单独配置。
 
@@ -68,6 +70,12 @@ content/
 | `closing` | 作品页底部的联系入口 |
 
 `lead` 与部分长文案支持用反引号标记行内代码，例如 `` `npm run fetch:github` ``。
+
+### 个人简历
+
+简历正文在 `src/data/resume.ts` 中维护，包含摘要、核心能力、工作与教育经历、代表项目、科研成果、技术栈、荣誉和其他信息。页面自动生成 `/resume/`，并提供打印 / 存 PDF 与打印预览。
+
+原始 Word 简历放在 `content/cv/`，该目录已加入 `.gitignore`，避免电话、出生日期等私人信息进入公开仓库；页面只使用整理后的公开信息。
 
 ### 雷达学习
 
