@@ -4,7 +4,6 @@ import { getSite, siteLabelsOf, fill } from '../lib/content';
 const site = await getSite();
 const S = siteLabelsOf(site);
 const path = Astro.url.pathname;
-const resume = site.resume;
 const isActive = (href: string) =>
   href === '/' ? path === '/' : path.startsWith(href.replace(/\/$/, ''));
 ---
@@ -28,17 +27,6 @@ const isActive = (href: string) =>
       ))}
     </nav>
 
-    {resume && (
-      <a
-        class:list={['nav-cta', { active: isActive(resume.href) }]}
-        href={resume.href}
-        aria-current={isActive(resume.href) ? 'page' : undefined}
-      >
-        <span class="nav-label">{resume.label}</span>
-        <span class="nav-en mono">{resume.en}</span>
-      </a>
-    )}
-
     <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-nav">
       <span class="menu-lines" aria-hidden="true"><i></i><i></i></span>
       <span class="sr-only">{S.openNav}</span>
@@ -52,16 +40,6 @@ const isActive = (href: string) =>
         <span class="mono faint">{item.en}</span>
       </a>
     ))}
-    {resume && (
-      <a
-        class:list={['mobile-link', 'cta', { active: isActive(resume.href) }]}
-        href={resume.href}
-        aria-current={isActive(resume.href) ? 'page' : undefined}
-      >
-        <span>{resume.label}</span>
-        <span class="mono faint">{resume.en}</span>
-      </a>
-    )}
   </div>
 </header>
 
@@ -139,7 +117,6 @@ const isActive = (href: string) =>
     display: flex;
     align-items: center;
     gap: clamp(16px, 2.4vw, 30px);
-    margin-left: auto;
   }
 
   .nav-link {
@@ -183,34 +160,6 @@ const isActive = (href: string) =>
     bottom: -8px;
     height: 1px;
     background: var(--brass);
-    opacity: 0.75;
-  }
-
-  .nav-cta {
-    display: inline-flex;
-    align-items: baseline;
-    gap: 7px;
-    padding: 7px 14px;
-    border: 1px solid var(--brass-line);
-    border-radius: 99px;
-    color: var(--brass);
-    background: rgba(214, 167, 86, 0.04);
-    transition: background-color 0.25s var(--ease), color 0.25s var(--ease),
-      transform 0.25s var(--ease);
-  }
-
-  .nav-cta:hover {
-    background: var(--brass-soft);
-    transform: translateY(-1px);
-  }
-
-  .nav-cta.active {
-    background: var(--brass);
-    color: #14100a;
-  }
-
-  .nav-cta.active .nav-en {
-    color: inherit;
     opacity: 0.75;
   }
 
@@ -265,12 +214,6 @@ const isActive = (href: string) =>
     color: var(--brass);
   }
 
-  .mobile-link.cta {
-    margin-top: 8px;
-    padding-left: 14px;
-    border-left: 1px solid var(--brass-line);
-  }
-
   .mobile-link .mono {
     font-size: 0.65rem;
     letter-spacing: 0.12em;
@@ -278,8 +221,7 @@ const isActive = (href: string) =>
   }
 
   @media (max-width: 820px) {
-    .nav,
-    .nav-cta {
+    .nav {
       display: none;
     }
     .menu-btn {

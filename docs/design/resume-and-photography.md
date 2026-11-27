@@ -1,9 +1,9 @@
 # 设计规范：个人电子简历 `/resume/` 与摄影作品集 `/photos/`
 
-状态：`/resume/` 已实现并验证；`/photos/` 仍为设计稿。配套原型：`docs/design/prototype/index.html`（可直接双击在浏览器打开）。
+状态：设计稿（未实现）。配套原型：`docs/design/prototype/index.html`（可直接双击在浏览器打开）。
 适用仓库：`seanwang222.github.io`（Astro 5.18 全静态，GitHub Pages）。
 
-> 2026-11-27 更新：内容层已迁到根目录 `content/`（见 `content/README.md`）。本文中作为现状引用的 `src/data/site.ts`、`src/data/projects.ts` 现分别对应 `content/site.md`、`content/projects/`。个人简历已落地为 `src/data/resume.ts`、`src/components/resume/*` 与 `src/pages/resume.astro`；摄影集合仍建议落在 `content/photos/`。
+> 2026-11-27 更新：内容层已迁到根目录 `content/`（见 `content/README.md`）。本文中作为现状引用的 `src/data/site.ts`、`src/data/projects.ts` 现分别对应 `content/site.md`、`content/projects/`；新增摄影集合也应落在 `content/photos/`。`src/data/resume.ts` 仍只是未实现的设计建议。
 
 ---
 
@@ -84,11 +84,11 @@ resume: { href: '/resume/', label: '简历', en: 'Résumé' },          // 新�
 | 06 | 其他 | 雷达学习（→ `/radar/`）、摄影（→ `/photos/`）、认证、语言 | `resume.extras[]` |
 | — | 页脚注 | 「最后更新 · YYYY-MM-DD」+ 一句来源说明（项目与提交数据与 `/footprint/` 同源） | `resume.updated` |
 
-**实施说明**：工作与教育经历已按 `content/cv/` 中的原始简历整理并填入 `src/data/resume.ts`。公开页面不展示电话、出生日期与籍贯；原始 Word 文件通过 `.gitignore` 排除。
+**待你补的空位**：`experience[]` 的工作/实习经历。原型里用虚线「待填」块占位，**没有编造任何机构、职位或时间**——这类内容一旦进 Git 历史就撤不回来。
 
 ### 2.3 数据模型
 
-`src/data/resume.ts`（以下为初始设计模型；当前实现以仓库中的类型与数据为准）：
+`src/data/resume.ts`：
 
 ```ts
 import type { Project } from './projects';
@@ -364,7 +364,7 @@ scripts/build-photos.mjs    # 读 photos-raw → 生成尺寸 → 写/更新 md 
 **新增**
 
 ```
-src/data/resume.ts                     # 简历数据（已实现）
+src/data/resume.ts                     # 简历数据（含待填标记）
 src/content/photos/*.md                # 每帧一个文件
 src/content/README.md                  # 放图与命名约定（可选）
 src/components/ArchiveCard.astro       # 从首页 file-card 抽出
@@ -394,7 +394,7 @@ package.json              # +build:photos 脚本、+sharp devDependency
 
 **实施顺序（三个可独立验收的 PR）**
 
-1. `feat(resume)`：**已完成**。数据 + 页面 + 打印样式 + nav CTA。已验收屏幕版、移动菜单、打印预览与 2 页 A4 PDF。
+1. `feat(resume)`：数据 + 页面 + 打印样式 + nav CTA。验收：屏幕版、`Ctrl+P` 预览 A4 两页内、Lighthouse a11y ≥ 95。
 2. `feat(photos)`：集合 + 网格 + stage + 10 帧真图。验收：首屏 ≤ 8 请求、单帧 ≤ 80KB、键盘走完一遍流程。
 3. `chore(pipeline)`：`build-photos.mjs` + 剩余照片 + 首页入口卡与 INDEX CARD 计数。验收：删掉 `public/photos` 后重跑脚本可完整复原。
 
@@ -426,7 +426,7 @@ package.json              # +build:photos 脚本、+sharp devDependency
 演示数据边界（重要）：
 
 - 6 张摄影图是 **AI 生成的演示图**，EXIF、地点、日期同为演示值，仅用于验证版式与信息密度；替换真图时按 3.6 的目录与字段约定整片换掉即可。
-- 原型中的简历项目与技术栈取自本仓库现有数据，**工作经历为「待填」占位**，仅用于演示版式；生产页 `src/pages/resume.astro` 已使用 `content/cv/` 整理后的真实经历。
+- 简历中的项目与技术栈取自本仓库现有数据（`src/data/projects.ts`），**工作经历为「待填」占位**，未编造。
 - 姓名、邮箱、GitHub、城市取自 `src/data/site.ts`。
 
 ---

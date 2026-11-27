@@ -46,13 +46,6 @@ const site = defineCollection({
         en: z.string(),
       })
     ),
-    resume: z
-      .object({
-        href: z.string(),
-        label: z.string(),
-        en: z.string(),
-      })
-      .optional(),
     labels: z.record(z.string(), z.string()).default({}),
     footer: z.object({
       siteLabel: z.string(),

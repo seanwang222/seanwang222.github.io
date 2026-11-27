@@ -53,10 +53,6 @@ lists:
       title: 数据足迹
       desc: 提交节律、活跃时段与语言构成，全部由 GitHub 数据算出。
       meta: "{commits} 次提交"
-    - href: /resume/
-      title: 个人简历
-      desc: 工作与教育经历、代表项目、科研成果、技术栈与打印版。
-      meta: "可打印 A4"
 ---
 
 首页的文案。`labels` 是短标签，`texts`、`sections`、`lists` 分别放长文案、区块标题和入口卡片。
